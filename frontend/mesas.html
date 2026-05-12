@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart Txoko - Sistema de Reservas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        'txoko-bg': '#f8fafc',
+                        'txoko-primary': '#ea580c',
+                        'txoko-text': '#0f172a',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .grid-floor {
+            background-color: #27272a;
+            background-image: 
+                linear-gradient(#3f3f46 2px, transparent 2px),
+                linear-gradient(90deg, #3f3f46 2px, transparent 2px);
+            background-size: 60px 60px;
+        }
+        .chair {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(145deg, #475569, #334155);
+            border-radius: 50%;
+            position: absolute;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.1), 0 4px 6px rgba(0,0,0,0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid #1e293b;
+        }
+        .chair:hover {
+            transform: scale(1.1) translateY(-2px) !important;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.2), 0 6px 8px rgba(0,0,0,0.4);
+        }
+        .table-obj {
+            background: linear-gradient(145deg, #d4a373, #faedcd);
+            border: 4px solid #8b5a2b;
+            box-shadow: inset 0 0 20px rgba(139, 90, 43, 0.5), 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            color: #4a3018;
+            font-weight: 900;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 1px 1px 0 rgba(255,255,255,0.3);
+        }
+        .table-round {
+            border-radius: 50% !important;
+        }
+        .table-occupied {
+            background: linear-gradient(145deg, #fecaca, #f87171) !important;
+            border-color: #dc2626 !important;
+            color: #7f1d1d !important;
+            box-shadow: inset 0 0 20px rgba(220, 38, 38, 0.5), 0 10px 15px -3px rgba(0, 0, 0, 0.5) !important;
+        }
+        .table-suggested {
+            animation: pulse-ring 1.5s infinite;
+            border-color: #f59e0b !important;
+            color: #d97706 !important;
+        }
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.2); }
+            70% { box-shadow: 0 0 0 15px rgba(245, 158, 11, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+        
+        /* Calendar styling */
+        .cal-day {
+            @apply flex items-center justify-center h-10 w-10 rounded-full cursor-pointer transition-all border border-transparent font-semibold text-slate-600;
+        }
+        .cal-day:hover:not(.disabled) { @apply bg-slate-200 text-txoko-primary; }
+        
+        /* Today: Green style logo */
+        .cal-day.today { @apply bg-[#1d864b] text-white shadow-md border-2 border-[#156b3b]; }
+        
+        /* Selected: Black/Grey style web */
+        .cal-day.selected { @apply bg-slate-800 text-white shadow-lg ring-2 ring-slate-400 ring-offset-2; }
+        
+        /* Has Reservations: Orange style web */
+        .cal-day.has-reservation { @apply bg-txoko-primary text-white shadow-md relative; }
+        .cal-day.has-reservation::after { content: ''; @apply absolute bottom-1 w-1.5 h-1.5 bg-white rounded-full; }
+        
+        /* Prioritize Selected over others if both */
+        .cal-day.today.selected { @apply bg-slate-800 text-[#1d864b] border-[#1d864b]; }
+        .cal-day.has-reservation.selected { @apply bg-slate-800 text-txoko-primary; }
+
+        .cal-day.disabled { @apply opacity-30 cursor-not-allowed hover:bg-transparent hover:text-slate-600; }
+    </style>
+</head>
+<body class="bg-txoko-bg text-txoko-text min-h-screen w-screen overflow-hidden flex flex-col lg:flex-row antialiased">
+
+    <!-- Language Switcher -->
+    <div class="fixed bottom-6 right-6 z-[200] flex flex-col lg:flex-row gap-2">
+        <button class="lang-btn px-3 py-1.5 rounded bg-black/50 backdrop-blur-md text-white border border-brand-primary/50 hover:bg-brand-primary transition-colors shadow-lg font-bold flex items-center gap-2" data-lang="es">
+            <svg class="w-5 h-3.5 rounded-[2px] overflow-hidden shadow-sm" viewBox="0 0 100 66" xmlns="http://www.w3.org/2000/svg">
+                <rect width="100" height="16.5" fill="#AA151B"/>
+                <rect y="16.5" width="100" height="33" fill="#F1BF00"/>
+                <rect y="49.5" width="100" height="16.5" fill="#AA151B"/>
+            </svg>
+            ES
+        </button>
+        <button class="lang-btn px-3 py-1.5 rounded bg-black/50 backdrop-blur-md text-white border border-brand-primary/50 hover:bg-brand-primary transition-colors shadow-lg font-bold flex items-center gap-2" data-lang="eu">
+            <svg class="w-5 h-3.5 rounded-[2px] overflow-hidden shadow-sm" viewBox="0 0 100 66" xmlns="http://www.w3.org/2000/svg">
+                <rect width="100" height="66" fill="#d32131"/>
+                <path d="M0,0 L100,66 M100,0 L0,66" stroke="#1d864b" stroke-width="14"/>
+                <path d="M0,33 L100,33 M50,0 L50,66" stroke="#ffffff" stroke-width="14"/>
+            </svg>
+            EU
+        </button>
+    </div>
+        
+    <!-- Global Loader -->
+    <div id="global-loader" class="fixed inset-0 z-[100] bg-txoko-dark flex flex-col items-center justify-center transition-opacity duration-500">
+        <img src="assets/img/SmartTxoko_logo-SF.png" alt="Cargando..." class="w-48 animate-pulse mb-8 drop-shadow-2xl">
+        <div class="flex gap-2">
+            <div class="w-3 h-3 bg-txoko-primary rounded-full animate-bounce" style="animation-delay: 0s"></div>
+            <div class="w-3 h-3 bg-txoko-primary rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+            <div class="w-3 h-3 bg-txoko-primary rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+        </div>
+        <p class="text-white font-tk mt-4 tracking-widest uppercase text-sm text-gray-300">Cargando Mesas...</p>
+    </div>
+    <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('global-loader');
+                if(loader) {
+                    loader.style.opacity = '0';
+                    setTimeout(() => loader.remove(), 500);
+                }
+            }, 800);
+        });
+    </script>
+    
+    <!-- Left Sidebar: Tools & Calendar -->
+    <aside class="w-full lg:w-80 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col z-20 shadow-xl shrink-0 max-h-[50vh] lg:max-h-full">
+        
+        <!-- Header / Logo -->
+        <div class="p-4 lg:p-8 border-b border-slate-100 flex flex-col items-center justify-center">
+            <img src="assets/img/SmartTxoko_logo-SF.png" alt="Logo" class="w-24 lg:w-40 drop-shadow-sm">
+            <h2 class="font-tk mt-2 lg:mt-6 text-txoko-primary text-base lg:text-xl">SISTEMA DE RESERVAS</h2>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto p-4 lg:p-8 flex flex-col gap-6 lg:gap-8">
+            
+            <!-- Calendar Section -->
+            <div class="bg-white">
+                <div class="flex justify-between items-center mb-6">
+                    <button id="cal-prev" class="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-500">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <h3 id="cal-month-year" class="font-bold text-slate-800 text-lg uppercase tracking-wide">Julio 2026</h3>
+                    <button id="cal-next" class="p-2 hover:bg-slate-100 rounded-full transition-colors text-slate-500">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-7 gap-2 text-center text-xs font-bold text-slate-400 mb-4">
+                    <div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div>
+                </div>
+                <div id="cal-grid" class="grid grid-cols-7 gap-y-2 gap-x-2 text-center text-sm">
+                    <!-- JS renders calendar days here -->
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- Comensales -->
+            <div>
+                <h3 class="font-bold text-slate-400 text-xs uppercase tracking-widest mb-4">Comensales Previstos</h3>
+                <div class="flex items-center justify-between bg-slate-50 rounded-2xl p-2 border border-slate-200">
+                    <button id="btn-minus-people" class="w-12 h-12 bg-white text-slate-600 rounded-xl shadow-sm hover:text-txoko-primary transition-colors text-2xl font-medium active:scale-95 border border-slate-200">-</button>
+                    <span id="people-count" class="text-3xl font-black text-txoko-primary px-4">2</span>
+                    <button id="btn-plus-people" class="w-12 h-12 bg-white text-slate-600 rounded-xl shadow-sm hover:text-txoko-primary transition-colors text-2xl font-medium active:scale-95 border border-slate-200">+</button>
+                </div>
+            </div>
+            
+            <button id="btn-suggest" class="w-full bg-txoko-primary hover:bg-orange-600 text-white rounded-2xl h-14 text-sm font-bold uppercase tracking-widest transition-all shadow-md shadow-orange-500/20 active:scale-95 flex items-center justify-center gap-2">
+                Buscar Mesa Libre
+            </button>
+
+            <!-- Bottom Actions -->
+            <div class="mt-auto pt-4">
+                <button onclick="window.location.href='tpv.html'" class="w-full bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 rounded-2xl h-14 text-sm font-bold tracking-widest uppercase transition-all shadow-sm active:scale-95 flex items-center justify-center gap-3">
+                    Volver al TPV
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Right Map Area -->
+    <main class="flex-1 p-4 lg:p-10 flex flex-col relative overflow-hidden bg-slate-100">
+        
+        <!-- Header -->
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 lg:mb-8 gap-4 lg:gap-0">
+            <div>
+                <h1 class="font-tk text-3xl lg:text-4xl text-slate-900 tracking-tight">MAPA DE MESAS</h1>
+                <p class="text-slate-500 text-sm lg:text-base font-medium mt-1" id="map-date-subtitle">Mostrando disponibilidad para hoy</p>
+            </div>
+            <div class="bg-white px-4 lg:px-6 py-2 lg:py-3 rounded-full border border-slate-200 shadow-sm flex gap-4 lg:gap-6 w-full lg:w-auto justify-center">
+                <div class="flex items-center gap-2 lg:gap-3"><div class="w-4 h-4 bg-amber-600 border-2 border-amber-800 rounded-sm"></div><span class="text-xs lg:text-sm font-bold text-slate-600">Libre</span></div>
+                <div class="flex items-center gap-2 lg:gap-3"><div class="w-4 h-4 bg-red-600 border-2 border-red-800 rounded-sm"></div><span class="text-xs lg:text-sm font-bold text-slate-600">Ocupada</span></div>
+            </div>
+        </div>
+
+        <!-- 2D Canvas Container with scrolling -->
+        <div class="flex-1 overflow-auto rounded-2xl lg:rounded-[2rem] shadow-2xl bg-[#18181b] border-4 lg:border-8 border-slate-900 relative min-h-[400px]">
+            <div class="min-w-[700px] min-h-[500px] h-full relative overflow-hidden grid-floor" id="room-map">
+            
+            <!-- Decorativas: Plantas -->
+            <div class="absolute top-8 left-8 w-16 h-16 bg-green-800 rounded-full border-4 border-green-900 shadow-xl opacity-80 flex items-center justify-center">
+                <div class="w-10 h-10 bg-green-700 rounded-full"></div>
+            </div>
+            <div class="absolute bottom-8 left-8 w-20 h-20 bg-green-800 rounded-full border-4 border-green-900 shadow-xl opacity-80 flex items-center justify-center">
+                <div class="w-12 h-12 bg-green-700 rounded-full"></div>
+            </div>
+
+            <!-- Static Kitchen Area -->
+            <div class="absolute top-0 right-0 w-[200px] lg:w-[280px] h-[150px] lg:h-[220px] border-l-4 lg:border-l-8 border-b-4 lg:border-b-8 border-slate-900 bg-slate-800/90 backdrop-blur-xl flex flex-col items-center justify-center rounded-bl-3xl lg:rounded-bl-[4rem] shadow-2xl z-0">
+                <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPgo8cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjMWYyOTM3Ij48L3JlY3Q+CjxwYXRoIGQ9Ik0wIDBMOCA4Wk04IDBMMCA4WiIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjEiPjwvcGF0aD4KPC9zdmc+')] opacity-20"></div>
+                <span class="font-tk text-slate-400 text-2xl lg:text-3xl z-10 drop-shadow-lg text-center leading-none mt-4">COCINA<br>BARRA</span>
+                <span class="text-txoko-primary font-bold text-[8px] lg:text-xs mt-2 lg:mt-4 tracking-widest uppercase bg-orange-500/20 px-2 lg:px-4 py-1 lg:py-2 rounded-full border border-orange-500/30 z-10 backdrop-blur-md text-center">ZONA RESTRINGIDA</span>
+            </div>
+
+            <!-- Tables injected by JS -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Table Modal -->
+    <div id="table-modal" class="fixed inset-0 bg-slate-900/40 z-[300] hidden flex items-center justify-center backdrop-blur-sm transition-opacity p-4">
+        <div class="bg-white w-full max-w-[450px] rounded-3xl lg:rounded-[2rem] p-6 lg:p-10 shadow-2xl flex flex-col items-center transform transition-transform scale-95" id="table-modal-content">
+            <h2 id="modal-table-name" class="font-tk text-3xl lg:text-5xl text-slate-900 mb-2">MESA X</h2>
+            <div class="bg-slate-100 text-slate-500 font-bold px-4 py-1.5 rounded-full text-sm uppercase tracking-widest mb-8" id="modal-table-cap">Cap. Y pers.</div>
+            
+            <div class="w-full bg-orange-50 rounded-2xl p-6 text-center mb-8 border border-orange-100">
+                <p class="text-slate-500 font-medium text-sm mb-1">Fecha seleccionada</p>
+                <p id="modal-date-info" class="text-2xl font-black text-txoko-primary"></p>
+            </div>
+
+            <div class="w-full flex flex-col gap-3">
+                <button id="btn-occupy" class="w-full bg-txoko-primary hover:bg-orange-600 text-white rounded-2xl h-14 text-sm font-bold tracking-widest uppercase transition-all shadow-md active:scale-95 hidden">
+                    Confirmar Reserva
+                </button>
+                <button id="btn-free" class="w-full bg-red-500 hover:bg-red-600 text-white rounded-2xl h-14 text-sm font-bold tracking-widest uppercase transition-all shadow-md active:scale-95 hidden">
+                    Anular Reserva
+                </button>
+                <button id="btn-close-modal" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-2xl h-14 text-sm font-bold tracking-widest uppercase transition-all active:scale-95 mt-2">
+                    Volver
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/mesas.js"></script>
+    <script src="js/i18n.js"></script>
+</body>
+</html>

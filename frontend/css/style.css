@@ -1,0 +1,55 @@
+/* Anular gestos indeseados en la pantalla táctil de la Raspberry Pi */
+body {
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Animación para indicar error de forma visual e intuitiva */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+}
+
+.animate-shake {
+    animation: shake 0.3s ease-in-out;
+}
+
+@font-face {
+    font-family: 'TKBOLD';
+    src: url('../assets/fonts/TKBOLD.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+/* Forzar fuente TKBOLD adaptada para UI */
+body, * {
+    font-family: 'TKBOLD', sans-serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: 0.03em; /* Esencial para legibilidad de esta fuente */
+}
+
+.font-tk {
+    font-family: 'TKBOLD', sans-serif !important;
+    letter-spacing: 0.05em;
+}
+
+/* Ocultar scrollbar en elementos táctiles horizontales */
+.hide-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Ocultar flechas en inputs numericos (spin buttons) */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+input[type="number"] {
+    -moz-appearance: textfield;
+}

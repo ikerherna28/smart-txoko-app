@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart Txoko - TPV</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        'txoko-dark': '#18181B',
+                        'txoko-primary': '#F97316',
+                        'txoko-success': '#16A34A',
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body class="bg-gray-100 text-gray-800 h-[100dvh] w-screen overflow-hidden flex flex-col md:flex-row font-sans antialiased">
+
+    <!-- Language Switcher -->
+    <div class="fixed top-4 right-4 z-[200] flex gap-2">
+        <button class="lang-btn px-3 py-1.5 rounded bg-black/50 backdrop-blur-md text-white border border-brand-primary/50 hover:bg-brand-primary transition-colors shadow-lg font-bold flex items-center gap-2" data-lang="es">
+            <svg class="w-5 h-3.5 rounded-[2px] overflow-hidden shadow-sm" viewBox="0 0 100 66" xmlns="http://www.w3.org/2000/svg">
+                <rect width="100" height="16.5" fill="#AA151B"/>
+                <rect y="16.5" width="100" height="33" fill="#F1BF00"/>
+                <rect y="49.5" width="100" height="16.5" fill="#AA151B"/>
+            </svg>
+            ES
+        </button>
+        <button class="lang-btn px-3 py-1.5 rounded bg-black/50 backdrop-blur-md text-white border border-brand-primary/50 hover:bg-brand-primary transition-colors shadow-lg font-bold flex items-center gap-2" data-lang="eu">
+            <svg class="w-5 h-3.5 rounded-[2px] overflow-hidden shadow-sm" viewBox="0 0 100 66" xmlns="http://www.w3.org/2000/svg">
+                <rect width="100" height="66" fill="#d32131"/>
+                <path d="M0,0 L100,66 M100,0 L0,66" stroke="#1d864b" stroke-width="14"/>
+                <path d="M0,33 L100,33 M50,0 L50,66" stroke="#ffffff" stroke-width="14"/>
+            </svg>
+            EU
+        </button>
+    </div>
+        
+    <!-- Global Loader -->
+    <div id="global-loader" class="fixed inset-0 z-[100] bg-txoko-dark flex flex-col items-center justify-center transition-opacity duration-500">
+        <img src="assets/img/Logo-SF.png" alt="Cargando..." class="w-48 animate-pulse mb-8 drop-shadow-2xl">
+        <div class="flex gap-2">
+            <div class="w-3 h-3 bg-txoko-primary rounded-full animate-bounce" style="animation-delay: 0s"></div>
+            <div class="w-3 h-3 bg-txoko-primary rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+            <div class="w-3 h-3 bg-txoko-primary rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+        </div>
+        <p class="text-white font-tk mt-4 tracking-widest uppercase text-sm text-gray-300">Iniciando Terminal...</p>
+    </div>
+    <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('global-loader');
+                if(loader) {
+                    loader.style.opacity = '0';
+                    setTimeout(() => loader.remove(), 500);
+                }
+            }, 800);
+        });
+    </script>
+    <!-- Left/Center: Main POS -->
+    <div class="flex-1 flex flex-col h-full bg-gray-50 border-r border-gray-200">
+        
+        <!-- Header -->
+        <header class="h-auto py-3 md:py-0 md:h-20 bg-white border-b border-gray-200 flex flex-col md:flex-row items-center justify-between px-4 md:px-8 shrink-0 z-10 shadow-[0_2px_10px_rgba(0,0,0,0.02)] gap-3 md:gap-0">
+            <div class="flex items-center gap-4 w-full md:w-auto justify-between md:justify-start">
+                <div class="flex items-center gap-3">
+                    <img src="assets/img/SmartTxoko_logo-SF.png" alt="Logo" class="w-8 h-8 md:w-10 md:h-10 object-contain">
+                    <div>
+                        <h2 class="text-base md:text-lg font-bold text-gray-900 leading-tight" id="user-name">Socio</h2>
+                        <p class="text-xs md:text-sm font-semibold text-txoko-primary">Saldo: <span id="user-balance">0.00</span>€</p>
+                    </div>
+                </div>
+                <button id="btn-logout-mobile" class="md:hidden text-gray-400 hover:text-red-500 transition-colors p-2 flex items-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                </button>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="flex flex-wrap md:flex-nowrap justify-center gap-1 bg-gray-100/80 p-1.5 rounded-xl border border-gray-200/50 w-full md:w-auto">
+                <button class="bg-white text-gray-900 px-4 md:px-6 py-2 rounded-lg font-bold shadow-sm text-xs md:text-sm tracking-wide flex-1 md:flex-none">Terminal</button>
+                <button onclick="window.location.href='mesas.html'" class="text-gray-500 hover:text-gray-900 px-4 md:px-6 py-2 rounded-lg font-semibold text-xs md:text-sm transition-colors tracking-wide flex-1 md:flex-none">Mesas</button>
+                <button id="btn-history" class="text-gray-500 hover:text-gray-900 px-4 md:px-6 py-2 rounded-lg font-semibold text-xs md:text-sm transition-colors tracking-wide flex-1 md:flex-none">Historial</button>
+                <button id="btn-admin-nav" onclick="window.location.href='admin.html'" class="hidden text-gray-500 hover:text-gray-900 px-4 md:px-6 py-2 rounded-lg font-semibold text-xs md:text-sm transition-colors tracking-wide flex-1 md:flex-none">Admin</button>
+                <button id="btn-help" class="text-gray-500 hover:text-gray-900 px-4 md:px-6 py-2 rounded-lg font-semibold text-xs md:text-sm transition-colors tracking-wide border-l border-gray-300 ml-1 flex-1 md:flex-none">Ayuda</button>
+            </div>
+
+            <button id="btn-logout" class="hidden md:flex text-gray-400 hover:text-red-500 transition-colors p-2 items-center gap-2 font-bold text-sm uppercase tracking-widest">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                Salir
+            </button>
+        </header>
+
+        <!-- Categories Bar -->
+        <div class="bg-white border-b border-gray-200 px-4 md:px-8 py-3 md:py-4 flex gap-2 md:gap-3 overflow-x-auto hide-scrollbar shrink-0 shadow-[0_4px_20px_rgba(0,0,0,0.01)] z-0">
+            <button class="category-btn bg-gray-900 text-white px-4 md:px-6 py-2 rounded-full text-xs md:text-sm font-bold shrink-0 transition-colors shadow-md" data-category="Todos">Todos</button>
+            <button class="category-btn bg-gray-100 text-gray-600 hover:bg-gray-200 px-4 md:px-6 py-2 rounded-full text-xs md:text-sm font-bold shrink-0 transition-colors border border-gray-200/50" data-category="Cervezas">Cervezas</button>
+            <button class="category-btn bg-gray-100 text-gray-600 hover:bg-gray-200 px-4 md:px-6 py-2 rounded-full text-xs md:text-sm font-bold shrink-0 transition-colors border border-gray-200/50" data-category="Vinos">Vinos</button>
+            <button class="category-btn bg-gray-100 text-gray-600 hover:bg-gray-200 px-4 md:px-6 py-2 rounded-full text-xs md:text-sm font-bold shrink-0 transition-colors border border-gray-200/50" data-category="Refrescos">Refrescos</button>
+            <button class="category-btn bg-gray-100 text-gray-600 hover:bg-gray-200 px-4 md:px-6 py-2 rounded-full text-xs md:text-sm font-bold shrink-0 transition-colors border border-gray-200/50" data-category="Cafés e Infusiones">Cafés</button>
+            <button class="category-btn bg-gray-100 text-gray-600 hover:bg-gray-200 px-4 md:px-6 py-2 rounded-full text-xs md:text-sm font-bold shrink-0 transition-colors border border-gray-200/50" data-category="Licores">Licores</button>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="flex-1 overflow-y-auto p-4 md:p-8" id="product-list-container">
+            <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 md:gap-6 pb-4 md:pb-20">
+                <!-- JS Inject -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Cart Sidebar -->
+    <div class="w-full md:w-[420px] bg-white h-[40vh] md:h-full flex flex-col shrink-0 z-20 shadow-[0_-10px_30px_rgba(0,0,0,0.05)] md:shadow-[-10px_0_30px_rgba(0,0,0,0.03)] border-t md:border-t-0 md:border-l border-gray-200">
+        <div class="p-4 md:p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50 h-16 md:h-20 shrink-0">
+            <h2 class="text-lg md:text-xl font-bold text-gray-900 tracking-tight">Cuenta Actual</h2>
+            <button id="btn-clear-cart" class="text-[10px] md:text-xs font-bold text-red-500 hover:text-white hover:bg-red-500 bg-red-50 px-3 md:px-4 py-1.5 md:py-2 rounded-full transition-colors border border-red-100 uppercase tracking-widest">Vaciar</button>
+        </div>
+
+        <!-- Cart Items -->
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4 bg-gray-50/30">
+            <!-- Vacío inicial -->
+            <div class="h-full flex flex-col items-center justify-center text-gray-400">
+                <svg class="w-16 h-16 mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                <p class="text-sm font-semibold tracking-wide">Selecciona productos para añadirlos</p>
+            </div>
+        </div>
+
+        <!-- Checkout Section -->
+        <div class="p-4 md:p-8 border-t border-gray-100 bg-white shadow-[0_-10px_20px_rgba(0,0,0,0.02)] shrink-0">
+            <div class="flex justify-between items-end mb-4 md:mb-6">
+                <span class="text-gray-400 font-bold uppercase text-[10px] md:text-xs tracking-widest">Total a Pagar</span>
+                <span class="text-3xl md:text-5xl font-black text-gray-900 tracking-tighter"><span id="cart-total">0.00</span><span class="text-xl md:text-3xl text-gray-400 ml-1">€</span></span>
+            </div>
+            
+            <button id="btn-pay" class="w-full bg-txoko-success hover:bg-green-700 text-white rounded-xl md:rounded-2xl h-12 md:h-16 text-lg md:text-xl font-bold transition-all flex items-center justify-center gap-2 md:gap-3 opacity-50 pointer-events-none shadow-lg shadow-green-600/20 active:scale-95 active:shadow-none">
+                Procesar Pago
+                <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"></path></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Pago -->
+    <div id="payment-modal" class="fixed inset-0 bg-gray-900/60 z-50 hidden flex items-center justify-center backdrop-blur-sm transition-opacity p-4">
+        <div class="bg-white w-full max-w-[800px] rounded-3xl md:rounded-[32px] p-6 md:p-12 shadow-2xl transform scale-95 transition-transform flex flex-col border border-gray-100">
+            <h2 class="text-2xl md:text-4xl font-bold text-center text-gray-900 mb-8 md:mb-12 tracking-tight">Selecciona Método de Pago</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 mb-6 md:mb-8">
+                <button id="pay-saldo" class="bg-white text-gray-800 rounded-2xl md:rounded-[24px] p-6 md:p-10 flex flex-row md:flex-col items-center justify-center gap-4 md:gap-6 border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-600 transition-all active:scale-95 group">
+                    <svg class="w-12 h-12 md:w-20 md:h-20 text-gray-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                    <span class="text-xl md:text-2xl font-bold">Saldo de Socio</span>
+                </button>
+                <button id="pay-efectivo" class="bg-white text-gray-800 rounded-2xl md:rounded-[24px] p-6 md:p-10 flex flex-row md:flex-col items-center justify-center gap-4 md:gap-6 border-2 border-gray-200 hover:border-green-500 hover:bg-green-50 hover:text-green-600 transition-all active:scale-95 group">
+                    <svg class="w-12 h-12 md:w-20 md:h-20 text-gray-300 group-hover:text-green-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <span class="text-xl md:text-2xl font-bold">Efectivo Físico</span>
+                </button>
+            </div>
+            
+            <button id="btn-cancel-pay" class="text-sm font-bold text-gray-400 uppercase tracking-widest text-center mt-auto w-full hover:text-gray-600 transition-colors">Cancelar</button>
+        </div>
+    </div>
+
+    <!-- Modal Efectivo Confirmación -->
+    <div id="cash-modal" class="fixed inset-0 bg-gray-900/60 z-50 hidden flex items-center justify-center backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-[700px] rounded-3xl md:rounded-[32px] p-6 md:p-12 shadow-2xl flex flex-col border border-gray-100">
+            <div class="flex justify-center mb-6">
+                <div class="w-16 h-16 md:w-20 md:h-20 bg-yellow-100 text-yellow-500 rounded-full flex items-center justify-center">
+                    <svg class="w-8 h-8 md:w-10 md:h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                </div>
+            </div>
+            <h2 class="text-2xl md:text-3xl font-bold text-center text-gray-900 mb-4 tracking-tight">Aviso de Pago Físico</h2>
+            <p class="text-lg md:text-xl text-center text-gray-600 mb-8 md:mb-10 leading-relaxed">
+                Por favor, deposita <span class="text-txoko-primary font-bold text-2xl md:text-3xl" id="cash-total-display">0.00€</span> exactos en la caja de seguridad.
+            </p>
+            
+            <button id="confirm-cash" class="bg-gray-900 hover:bg-black text-white rounded-xl md:rounded-2xl h-16 md:h-20 text-lg md:text-xl font-bold transition-all shadow-xl active:scale-95 flex flex-col items-center justify-center gap-1">
+                <span>Confirmar Depósito</span>
+                <span class="text-[10px] md:text-xs font-normal text-gray-400">He dejado el dinero en la caja</span>
+            </button>
+            
+            <button id="btn-cancel-cash" class="text-xs md:text-sm font-bold text-gray-400 uppercase tracking-widest p-4 md:p-6 text-center mt-2 w-full hover:text-gray-600 transition-colors">Volver</button>
+        </div>
+    </div>
+
+    <!-- Modal Éxito -->
+    <div id="success-modal" class="fixed inset-0 bg-black/60 z-[60] hidden flex items-center justify-center backdrop-blur-md transition-opacity p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl md:rounded-[3rem] p-8 md:p-12 shadow-2xl flex flex-col items-center text-center transform scale-95 transition-transform" id="success-modal-content">
+            <img src="assets/img/SmartTxoko_logo-SF.png" alt="Smart Txoko" class="w-32 md:w-40 mb-6 drop-shadow-xl">
+            <div class="w-16 h-16 md:w-24 md:h-24 bg-green-100 rounded-full flex items-center justify-center mb-6 shadow-inner">
+                <svg class="w-8 h-8 md:w-12 md:h-12 text-green-500 animate-[bounce_1s_infinite]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-2">¡Pago Completado!</h2>
+            <p class="text-lg md:text-xl text-gray-500 font-medium">Transacción realizada con éxito. Que aproveche.</p>
+        </div>
+    </div>
+
+    <!-- Modal Historial -->
+    <div id="history-modal" class="fixed inset-0 bg-gray-900/60 z-50 hidden flex items-center justify-center backdrop-blur-sm transition-opacity p-4">
+        <div class="bg-white w-full max-w-[800px] rounded-3xl md:rounded-[32px] p-6 md:p-10 shadow-2xl flex flex-col border border-gray-100 transform scale-95 transition-transform max-h-[85vh]" id="history-modal-content">
+            <div class="flex justify-between items-center mb-6 md:mb-8 border-b border-gray-100 pb-4 md:pb-6">
+                <h2 class="text-xl md:text-2xl font-bold text-gray-900 tracking-tight">Historial de Compras</h2>
+                <button id="btn-close-history" class="w-8 h-8 md:w-10 md:h-10 bg-gray-100 hover:bg-gray-200 text-gray-500 rounded-full flex items-center justify-center transition-colors">
+                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto pr-4 space-y-4" id="history-list">
+                <!-- JS render -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Overlay -->
+    <div id="help-overlay" class="fixed inset-0 bg-gray-900/80 z-[60] hidden backdrop-blur-md cursor-pointer select-none transition-opacity p-4">
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none p-4">
+            <div class="bg-white p-8 md:p-12 rounded-3xl md:rounded-[32px] text-center shadow-2xl max-w-lg w-full">
+                <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-4 tracking-tight">Guía de Uso</h2>
+                <p class="text-sm md:text-base text-gray-600 mb-8 leading-relaxed">
+                    1. <b>Toca</b> los productos en la cuadrícula para añadirlos a tu cuenta.<br><br>
+                    2. Utiliza las <b>categorías</b> de la barra superior para filtrar bebidas.<br><br>
+                    3. Cuando hayas terminado, toca en <b>Procesar Pago</b> en la columna derecha.
+                </p>
+                <div class="bg-gray-100 text-gray-500 text-xs md:text-sm font-bold px-4 md:px-6 py-2 md:py-3 rounded-xl inline-block uppercase tracking-widest">
+                    Toca en cualquier sitio para cerrar
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/tpv.js"></script>
+    <script src="js/i18n.js"></script>
+</body>
+</html>

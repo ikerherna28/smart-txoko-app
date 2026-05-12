@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart Txoko - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        'txoko-dark': '#0f172a',
+                        'txoko-primary': '#ea580c',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-txoko-dark text-white min-h-screen w-screen overflow-x-hidden flex flex-col items-center justify-center font-sans antialiased relative">
+
+    <!-- Language Switcher -->
+    <div class="fixed top-4 right-4 z-[200] flex gap-2">
+        <button class="lang-btn px-3 py-1.5 rounded bg-black/50 backdrop-blur-md text-white border border-brand-primary/50 hover:bg-brand-primary transition-colors shadow-lg font-bold flex items-center gap-2" data-lang="es">
+            <svg class="w-5 h-3.5 rounded-[2px] overflow-hidden shadow-sm" viewBox="0 0 100 66" xmlns="http://www.w3.org/2000/svg">
+                <rect width="100" height="16.5" fill="#AA151B"/>
+                <rect y="16.5" width="100" height="33" fill="#F1BF00"/>
+                <rect y="49.5" width="100" height="16.5" fill="#AA151B"/>
+            </svg>
+            ES
+        </button>
+        <button class="lang-btn px-3 py-1.5 rounded bg-black/50 backdrop-blur-md text-white border border-brand-primary/50 hover:bg-brand-primary transition-colors shadow-lg font-bold flex items-center gap-2" data-lang="eu">
+            <svg class="w-5 h-3.5 rounded-[2px] overflow-hidden shadow-sm" viewBox="0 0 100 66" xmlns="http://www.w3.org/2000/svg">
+                <rect width="100" height="66" fill="#d32131"/>
+                <path d="M0,0 L100,66 M100,0 L0,66" stroke="#1d864b" stroke-width="14"/>
+                <path d="M0,33 L100,33 M50,0 L50,66" stroke="#ffffff" stroke-width="14"/>
+            </svg>
+            EU
+        </button>
+    </div>
+        
+    
+    <!-- Global Loader -->
+    <div id="global-loader" class="fixed inset-0 z-[100] bg-txoko-dark flex flex-col items-center justify-center transition-opacity duration-500">
+        <img src="assets/img/SmartTxoko_logo-SF.png" alt="Cargando..." class="w-48 animate-pulse mb-8 drop-shadow-2xl">
+        <div class="flex gap-2">
+            <div class="w-3 h-3 bg-txoko-primary rounded-full animate-bounce" style="animation-delay: 0s"></div>
+            <div class="w-3 h-3 bg-txoko-primary rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+            <div class="w-3 h-3 bg-txoko-primary rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+        </div>
+        <p class="text-white font-tk mt-4 tracking-widest uppercase text-sm text-gray-300">Cargando Smart Txoko...</p>
+    </div>
+    <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('global-loader');
+                if(loader) {
+                    loader.style.opacity = '0';
+                    setTimeout(() => loader.remove(), 500);
+                }
+            }, 800);
+        });
+    </script>
+
+    <!-- Background Accents (Sleek Dark Theme) -->
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
+        <div class="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] rounded-full bg-txoko-primary/10 blur-[120px]"></div>
+        <div class="absolute top-[50%] -right-[10%] w-[50%] h-[60%] rounded-full bg-blue-500/10 blur-[100px]"></div>
+    </div>
+
+    <!-- Main Card (Dynamic height, fully responsive) -->
+    <div class="w-full max-w-5xl bg-white/5 backdrop-blur-3xl border border-white/10 shadow-2xl rounded-[2rem] lg:rounded-[3rem] flex flex-col lg:flex-row z-10 mx-4 lg:mx-8 my-8 lg:my-0 overflow-y-auto max-h-[90vh]">
+        
+        <!-- Left Pane (Branding) -->
+        <div class="w-full lg:w-1/2 p-8 lg:p-16 flex flex-col justify-between relative border-b lg:border-b-0 lg:border-r border-white/5 shrink-0">
+            <div>
+                <img src="assets/img/SmartTxoko_logo-SF.png" alt="Logo" class="w-40 mb-10 drop-shadow-2xl">
+                <h1 class="text-5xl font-tk tracking-tight mb-4 text-white" id="main-title" data-i18n="login_welcome">Smart Txoko</h1>
+                <p class="text-lg text-gray-400 font-medium leading-relaxed" id="sub-title" data-i18n="login_subtitle">Terminal de Gestión Avanzada para Sociedades Gastronómicas.</p>
+            </div>
+            
+            <div class="mt-16 space-y-4">
+                <div class="bg-blue-500/10 border border-blue-500/30 rounded-2xl p-4 w-fit">
+                    <h3 class="text-blue-400 font-bold text-xs uppercase tracking-widest mb-2" data-i18n="login_demo_title">Credenciales de Prueba (Demo)</h3>
+                    <div class="flex flex-col gap-1 text-sm text-slate-300">
+                        <p><span class="font-bold text-white">Socio:</span> 999 | <span class="font-bold text-white">PIN:</span> 1234 <span class="text-xs text-slate-500 ml-2">(Usuario Normal)</span></p>
+                        <p><span class="font-bold text-white">Socio:</span> 000 | <span class="font-bold text-white">PIN:</span> 0000 <span class="text-xs text-slate-500 ml-2">(Administrador)</span></p>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-admin-mode" class="text-gray-400 hover:text-white transition-colors text-xs font-bold tracking-[0.2em] uppercase flex items-center gap-3 bg-white/5 hover:bg-white/10 px-6 py-4 rounded-2xl border border-white/5 w-fit">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span data-i18n="login_admin_mode">Modo Administración</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Pane (Login) -->
+        <div class="w-full lg:w-1/2 p-8 lg:p-16 flex flex-col justify-center shrink-0">
+            
+            <form id="login-form" class="w-full max-w-sm mx-auto">
+                
+                <div class="flex gap-4 mb-8">
+                    <!-- Socio Input -->
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 text-center" data-i18n="login_socio_label">Socio</label>
+                        <input type="text" inputmode="numeric" pattern="\d*" id="input-socio" class="w-full bg-black/20 border border-white/10 rounded-2xl px-4 py-4 text-3xl font-bold text-white focus:outline-none focus:border-txoko-primary focus:bg-black/40 transition-all text-center placeholder-white/20" placeholder="Ej: 14" data-i18n="login_socio_placeholder" required>
+                    </div>
+                    
+                    <!-- PIN Input -->
+                    <div class="flex-1">
+                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 text-center" data-i18n="login_pin_label">PIN</label>
+                        <input type="password" id="input-pin" class="w-full bg-black/20 border border-white/10 rounded-2xl px-4 py-4 text-3xl font-bold text-white focus:outline-none focus:border-txoko-primary focus:bg-black/40 transition-all text-center tracking-[0.3em] placeholder-white/20" placeholder="••••" maxlength="4" required>
+                    </div>
+                </div>
+
+                <!-- Virtual Keypad (Dark Mode Premium) -->
+                <div class="grid grid-cols-3 gap-3 mb-8">
+                    <button type="button" class="keypad-btn bg-white/5 hover:bg-white/10 text-white rounded-2xl h-16 text-2xl font-semibold border border-white/5 transition-colors active:scale-95" data-val="1">1</button>
+                    <button type="button" class="keypad-btn bg-white/5 hover:bg-white/10 text-white rounded-2xl h-16 text-2xl font-semibold border border-white/5 transition-colors active:scale-95" data-val="2">2</button>
+                    <button type="button" class="keypad-btn bg-white/5 hover:bg-white/10 text-white rounded-2xl h-16 text-2xl font-semibold border border-white/5 transition-colors active:scale-95" data-val="3">3</button>
+                    <button type="button" class="keypad-btn bg-white/5 hover:bg-white/10 text-white rounded-2xl h-16 text-2xl font-semibold border border-white/5 transition-colors active:scale-95" data-val="4">4</button>
+                    <button type="button" class="keypad-btn bg-white/5 hover:bg-white/10 text-white rounded-2xl h-16 text-2xl font-semibold border border-white/5 transition-colors active:scale-95" data-val="5">5</button>
+                    <button type="button" class="keypad-btn bg-white/5 hover:bg-white/10 text-white rounded-2xl h-16 text-2xl font-semibold border border-white/5 transition-colors active:scale-95" data-val="6">6</button>
+                    <button type="button" class="keypad-btn bg-white/5 hover:bg-white/10 text-white rounded-2xl h-16 text-2xl font-semibold border border-white/5 transition-colors active:scale-95" data-val="7">7</button>
+                    <button type="button" class="keypad-btn bg-white/5 hover:bg-white/10 text-white rounded-2xl h-16 text-2xl font-semibold border border-white/5 transition-colors active:scale-95" data-val="8">8</button>
+                    <button type="button" class="keypad-btn bg-white/5 hover:bg-white/10 text-white rounded-2xl h-16 text-2xl font-semibold border border-white/5 transition-colors active:scale-95" data-val="9">9</button>
+                    <button type="button" id="btn-clear" class="bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-2xl h-16 text-sm font-bold border border-red-500/20 transition-colors active:scale-95 uppercase tracking-widest">CLR</button>
+                    <button type="button" class="keypad-btn bg-white/5 hover:bg-white/10 text-white rounded-2xl h-16 text-2xl font-semibold border border-white/5 transition-colors active:scale-95" data-val="0">0</button>
+                    <button type="button" id="btn-delete" class="bg-white/5 hover:bg-white/10 text-gray-400 rounded-2xl h-16 text-2xl font-bold border border-white/5 transition-colors active:scale-95 flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z"></path></svg>
+                    </button>
+                </div>
+
+                <button type="submit" id="btn-submit" class="w-full bg-txoko-primary hover:bg-orange-500 text-white rounded-2xl h-16 text-xl font-bold transition-all shadow-[0_0_20px_rgba(234,88,12,0.3)] flex items-center justify-center gap-3 hover:shadow-[0_0_30px_rgba(234,88,12,0.5)]">
+                    <span data-i18n="login_btn_enter">Iniciar Sesión</span>
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+            </form>
+            
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="error-modal" class="fixed inset-0 bg-black/80 z-[200] hidden flex flex-col items-center justify-center backdrop-blur-md transition-opacity">
+        <div class="bg-txoko-dark border border-red-500/30 rounded-[2rem] md:rounded-[3rem] p-8 md:p-12 mx-4 shadow-[0_0_50px_rgba(239,68,68,0.2)] flex flex-col items-center text-center max-w-lg transform transition-transform scale-95" id="error-modal-content">
+            <img src="assets/img/SmartTxoko_logo-SF.png" alt="Smart Txoko" class="w-32 mb-6 drop-shadow-2xl opacity-80">
+            <div class="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mb-6">
+                <svg class="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            <h2 class="text-3xl font-bold text-white tracking-tight mb-2">Acceso Denegado</h2>
+            <p class="text-red-400 font-medium mb-8">El número de socio o el PIN introducido es incorrecto. Por favor, inténtalo de nuevo.</p>
+            <button id="btn-close-error" class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-4 rounded-2xl transition-colors active:scale-95 uppercase tracking-widest text-sm shadow-[0_0_20px_rgba(239,68,68,0.4)]">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <script src="js/login.js"></script>
+    <script src="js/i18n.js"></script>
+</body>
+</html>
